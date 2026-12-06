@@ -1,0 +1,307 @@
+<!-- ============================================================
+     FILE: index.html
+     UC COMMUTE · Route & Fare Information System
+     Redesigned: Ultra user-friendly, Sakay.ph / Grab inspired
+     ============================================================ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UC Commute · Route & Fare Guide</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+   <!-- ============================================================
+       CHUNK: Sticky Utility Bar (Role Switcher + Theme Toggle)
+       ============================================================ -->
+  <div class="utility-bar">
+    <div class="role-switcher" role="group" aria-label="Switch user role">
+      <button class="role-btn active" data-role="commuter" aria-pressed="true">🚌 Commuter</button>
+      <button class="role-btn" data-role="admin" aria-pressed="false">⚙️ Admin</button>
+    </div>
+    <div class="utility-right">
+      <button type="button" class="info-pill-btn" id="scopeInfoBtn" aria-label="System scope information" title="Route & fare guide only · No booking, payment, or live tracking">
+        ℹ️ <span class="info-pill-label">Guide Info</span>
+      </button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" title="Toggle dark/light mode">
+        <span class="theme-icon" aria-hidden="true">🌙</span>
+        <span class="theme-label">Dark</span>
+      </button>
+    </div>
+  </div>
+
+    <!-- ============================================================
+         CHUNK: Hero Banner — Branded UC Navy & Gold with 2-Step Search
+         ============================================================ -->
+    <header class="hero-banner" id="heroBanner">
+  <div class="hero-photo-layer" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div class="hero-brand">
+      <h1 class="hero-title">UC Commute</h1>
+      <p class="hero-sub">Your route & fare guide to UC Main Campus</p>
+    </div>
+
+            <!-- Step 1: Big friendly search bar -->
+            <div class="hero-search-wrap">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="hero-search-input"
+                    placeholder="Search jeepney code, street, or landmark like 'Colon' or 'IT Park'..."
+                    aria-label="Search routes by code, street, or landmark"
+                >
+                <button type="button" class="search-clear-btn hidden" id="searchClearBtn" aria-label="Clear search">×</button>
+            </div>
+
+            <!-- Step 2: Direction pills & quick area chips -->
+            <div class="hero-controls">
+                <div class="direction-pills" role="group" aria-label="Filter by direction">
+                    <button class="dir-pill active" data-dir="all" aria-pressed="true">All Routes</button>
+                    <button class="dir-pill" data-dir="toUC" aria-pressed="false">Going to UC Main</button>
+                    <button class="dir-pill" data-dir="fromUC" aria-pressed="false">Leaving UC Main</button>
+                </div>
+
+                <div class="area-chips" role="group" aria-label="Quick area filter">
+                    <button class="area-chip" data-area="Urgello">Urgello</button>
+                    <button class="area-chip" data-area="Talamban">Talamban</button>
+                    <button class="area-chip" data-area="Bulacao">Bulacao</button>
+                    <button class="area-chip" data-area="Lahug / IT Park">IT Park</button>
+                    <button class="area-chip" data-area="Talisay / Minglanilla">Talisay</button>
+                </div>
+
+                <!-- Mode dropdown + Reset -->
+                <div class="hero-meta-row">
+                    <div class="mode-select-wrap">
+                        <label for="modeFilter" class="sr-only">Transport mode</label>
+                        <select id="modeFilter" class="mode-select" aria-label="Filter by transport mode">
+                            <option value="all">All transport modes</option>
+                            <option value="Traditional Jeepney">Traditional Jeepney</option>
+                            <option value="Modern Jeepney">Modern Jeepney / Beep</option>
+                            <option value="Bus">Bus</option>
+                            <option value="Motorcycle">Motorcycle / Habal-habal</option>
+                        </select>
+                    </div>
+                    <button type="button" class="reset-filters-link" id="resetFiltersBtn">Reset Filters</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         CHUNK: Commuter View
+         ============================================================ -->
+    <div id="commuterView" class="commuter-view">
+        <div class="app-container">
+
+            <!-- CHUNK: Onboarding tip banner -->
+            <div class="tip-banner" id="tipBanner">
+                <span class="tip-icon" aria-hidden="true">💡</span>
+                <p><strong>Tip:</strong> Click ☆ Save to bookmark your daily ride, or select 2–3 routes to compare fares side-by-side.</p>
+                <button type="button" class="tip-dismiss" id="tipDismissBtn" aria-label="Dismiss tip">×</button>
+            </div>
+
+            <!-- CHUNK: Live route counter + favorites -->
+            <div class="results-toolbar">
+                <span class="route-counter" id="routeCounter" aria-live="polite">Showing 8 routes</span>
+                <button type="button" class="favorites-badge" id="favoritesBadge" aria-label="Show favorite routes">
+                    ★ <span id="favCount">0</span> saved
+                </button>
+            </div>
+
+            <!-- CHUNK: Route Cards Container -->
+            <div id="routesContainer" class="routes-grid" aria-live="polite"></div>
+
+            <!-- Empty state (hidden by default) -->
+            <div id="emptyState" class="empty-state hidden">
+                <span class="empty-emoji" aria-hidden="true">🗺️</span>
+                <h3>No routes match your search</h3>
+                <p>Try a different landmark, or <button type="button" class="inline-link" id="emptyResetBtn">reset all filters</button>.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         CHUNK: Admin View
+         ============================================================ -->
+    <div id="adminView" class="admin-view hidden">
+        <div class="app-container">
+            <div class="admin-header">
+                <h1>⚙️ Admin Dashboard</h1>
+                <button class="primary-btn outline small" id="resetDataBtn">⟲ Reset sample data</button>
+            </div>
+            <div class="admin-grid">
+                <!-- Add / Edit Route Form -->
+                <div class="admin-card">
+                    <h2 id="formTitle">Add new route</h2>
+                    <form id="routeForm">
+                        <input type="hidden" id="editRouteId" value="">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="routeCode">Route code / name</label>
+                                <input type="text" id="routeCode" required placeholder="e.g. 01K">
+                            </div>
+                            <div class="form-group">
+                                <label for="routeMode">Transport mode</label>
+                                <select id="routeMode">
+                                    <option value="Traditional Jeepney">Traditional Jeepney</option>
+                                    <option value="Modern Jeepney">Modern Jeepney / Beep</option>
+                                    <option value="Bus">Bus</option>
+                                    <option value="Motorcycle">Motorcycle / Habal-habal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="routeOrigin">Origin</label>
+                                <input type="text" id="routeOrigin" required placeholder="e.g. Urgello">
+                            </div>
+                            <div class="form-group">
+                                <label for="routeDestination">Destination</label>
+                                <input type="text" id="routeDestination" required placeholder="e.g. UC Main / Parkmall">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="routePath">Full path / streets passed</label>
+                            <input type="text" id="routePath" placeholder="e.g. Urgello – Colon – Sanciangko">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="routeBoarding">Boarding point (landmark)</label>
+                                <input type="text" id="routeBoarding" placeholder="e.g. Urgello Terminal">
+                            </div>
+                            <div class="form-group">
+                                <label for="routeDropoff">Drop-off point (landmark)</label>
+                                <input type="text" id="routeDropoff" placeholder="e.g. UC Main Sanciangko Gate">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="routeRegularFare">Regular fare (₱)</label>
+                                <input type="number" id="routeRegularFare" step="0.01" min="0" required placeholder="15.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="routeStudentFare">Student fare (₱)</label>
+                                <input type="number" id="routeStudentFare" step="0.01" min="0" required placeholder="12.00">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="routeTravelTime">Estimated travel time</label>
+                                <input type="text" id="routeTravelTime" placeholder="e.g. 25–35 min">
+                            </div>
+                            <div class="form-group">
+                                <label for="routePeakNotes">Peak hour notes</label>
+                                <input type="text" id="routePeakNotes" placeholder="e.g. Heavy 7–9 AM">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="routeDirection">Direction</label>
+                            <select id="routeDirection">
+                                <option value="toUC">Going to UC Main</option>
+                                <option value="fromUC">Leaving UC Main</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+                            <button type="submit" class="primary-btn" id="saveRouteBtn">Save route</button>
+                            <button type="button" class="primary-btn outline" id="cancelEditBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Route list (admin) -->
+                <div class="admin-card">
+                    <h2>Manage routes</h2>
+                    <div id="adminRouteList"></div>
+                </div>
+            </div>
+
+            <!-- CHUNK: Commuter Reports Section -->
+            <div class="admin-card reports-card">
+                <h2>📬 Commuter Reports</h2>
+                <p class="reports-sub">Feedback submitted by commuters about outdated fares or routes.</p>
+                <div id="adminReportsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         CHUNK: Floating Comparison Dock (hidden by default)
+         ============================================================ -->
+    <div id="compareDock" class="compare-dock hidden" role="region" aria-label="Route comparison dock">
+        <div class="dock-inner">
+            <div class="dock-chips" id="dockChips"></div>
+            <button type="button" class="compare-now-btn" id="compareNowBtn" disabled>Compare Now</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         CHUNK: Comparison Modal (side-by-side table)
+         ============================================================ -->
+    <div id="comparisonModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="comparisonTitle">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h2 id="comparisonTitle">Compare routes</h2>
+                <button type="button" class="modal-close" id="closeComparisonBtn" aria-label="Close comparison">×</button>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="comparison-table" id="comparisonTable">
+                    <thead>
+                        <tr><th>Route</th><th>Mode</th><th>Est. fare (Regular)</th><th>Est. fare (Student)</th><th>Travel time</th><th>Boarding / Drop-off</th></tr>
+                    </thead>
+                    <tbody id="comparisonBody"></tbody>
+                </table>
+            </div>
+            <p class="modal-footnote">💡 Cheapest and fastest options are highlighted automatically.</p>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         CHUNK: Full Route Detail Modal
+         ============================================================ -->
+    <div id="routeDetailModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="routeDetailTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="routeDetailTitle">Route details</h2>
+                <button type="button" class="modal-close" id="closeRouteDetailBtn" aria-label="Close details">×</button>
+            </div>
+            <div id="routeDetailBody"></div>
+            <div class="modal-actions" style="margin-top:1rem;">
+                <button type="button" class="primary-btn outline small" id="reportThisRouteBtn">⚠️ Report Issue on This Route</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         CHUNK: Feedback Modal
+         ============================================================ -->
+    <div id="feedbackModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Report outdated fare / route</h2>
+                <button type="button" class="modal-close" id="cancelFeedbackBtn" aria-label="Close">×</button>
+            </div>
+            <textarea id="feedbackText" placeholder="Describe the issue (e.g., fare increased to ₱20, boarding point moved)..." aria-label="Feedback description"></textarea>
+            <div class="modal-actions">
+                <button class="primary-btn outline small" id="cancelFeedbackBtn2">Cancel</button>
+                <button class="primary-btn small" id="submitFeedbackBtn">Submit report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         CHUNK: Toast Container
+         ============================================================ -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- ============================================================
+         CHUNK: Footer
+         ============================================================ -->
+    <footer class="app-footer">
+        UC Commute · Fares are estimates based on LTFRB matrix and may change. No booking, payment, or live tracking. For official info, refer to UC Main and LTFRB advisories.
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
